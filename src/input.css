@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-slate-100 text-slate-800 antialiased; }
+  h1, h2, h3 { @apply text-slate-900 tracking-tight; }
+  :focus-visible { @apply outline-none ring-2 ring-brand-500 ring-offset-1; }
+  [x-hidden], .hidden-force { display: none !important; }
+}
+
+@layer components {
+  .card { @apply bg-white border border-slate-200 rounded-lg shadow-sm; }
+  .card-head { @apply px-5 py-3.5 border-b border-slate-200 bg-slate-50 rounded-t-lg; }
+  .card-pad { @apply p-4 sm:p-5; }
+  .card-title { @apply text-sm font-semibold text-slate-900; }
+  .lbl { @apply block text-xs font-medium text-slate-500 mb-1; }
+  .inp { @apply w-full bg-white border border-slate-300 rounded px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 focus:outline-none disabled:bg-slate-100 disabled:text-slate-500; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded px-3.5 py-2 text-sm font-medium border transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap; }
+  .btn-primary { @apply btn bg-brand-700 border-brand-700 text-white hover:bg-brand-800 hover:border-brand-800; }
+  .btn-ghost { @apply btn bg-white border-slate-300 text-slate-700 hover:bg-slate-50; }
+  .btn-danger { @apply btn bg-white border-red-300 text-red-700 hover:bg-red-50; }
+  .btn-sm { @apply px-2.5 py-1.5 text-xs; }
+  .badge { @apply inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium whitespace-nowrap; }
+  .th { @apply px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-600 bg-slate-100 border-b border-slate-200; }
+  .td { @apply px-4 py-3 border-b border-slate-100 align-top; }
+  .nav-link { @apply flex items-center gap-3 rounded px-3 py-2 text-sm text-slate-300 hover:bg-brand-800 hover:text-white; }
+  .nav-link.active { @apply bg-brand-600 text-white; }
+  @media (max-width: 639px) { .th, .td { padding-left: .625rem; padding-right: .625rem; } .th { font-size: 10px; } }
+  .tab { @apply px-3 py-2 text-sm text-slate-500 border-b-2 border-transparent hover:text-slate-800; }
+  .tab.active { @apply text-brand-700 border-brand-700 font-medium; }
+  .chip { @apply inline-flex items-center rounded-full border border-slate-300 bg-white px-3 py-1 text-xs text-slate-600 hover:bg-slate-50 cursor-pointer; }
+  .chip.active { @apply bg-brand-700 border-brand-700 text-white; }
+}
+
+@media print {
+  body { background: #fff; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  .card { border-color: #999; }
+}
+.print-only { display: none; }

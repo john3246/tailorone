@@ -1,0 +1,22 @@
+{
+  "name": "tailorpro",
+  "version": "1.0.0",
+  "description": "TailorPro - tailoring shop management system",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "build:css": "tailwindcss -i ./src/input.css -o ./public/css/app.css --minify",
+    "watch:css": "tailwindcss -i ./src/input.css -o ./public/css/app.css --watch",
+    "reseed": "node server/seed.js --force"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.22.3"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
+  }
+}
