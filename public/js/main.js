@@ -33,6 +33,13 @@ const NAV = [
   { to: '/settings', label: 'Settings', ic: 'cog', show: () => can('settings.manage') },
 ];
 
+const QUICK = [
+  { to: '/dashboard', label: 'Home', ic: 'grid', show: () => true },
+  { to: '/orders', label: 'Orders', ic: 'clipboard', show: () => can('orders.write') || S.me.role === 'tailor' || can('finance.read') },
+  { to: '/schedule', label: 'Fittings', ic: 'calendar', show: () => true },
+  { to: '/alerts', label: 'Alerts', ic: 'bell', badge: true, show: () => true },
+];
+
 let cleanup = null;
 let pollTimer = null;
 
@@ -114,18 +121,24 @@ function renderShell() {
         <div id="gresults" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-slate-200 rounded-lg max-h-96 overflow-y-auto z-50"></div>
       </div>
       <div class="flex-1 hidden md:block"></div>
-      ${can('orders.write') ? `<a href="#/orders/new" class="btn-primary hidden sm:inline-flex">${icon('plus', 'w-4 h-4')}New order</a><a href="#/orders/new" class="btn-primary sm:hidden px-2.5" aria-label="New order">${icon('plus', 'w-4 h-4')}</a>` : ''}
+      ${can('orders.write') ? `<a href="#/orders/new" class="btn-primary hidden lg:inline-flex">${icon('plus', 'w-4 h-4')}New order</a>` : ''}
       <div class="relative">
         <button id="bellBtn" class="relative p-2 text-slate-600 hover:text-slate-900" aria-label="Alerts">${icon('bell')}<span data-alert-count class="${S.alertCounts.total ? '' : 'hidden'} absolute -top-0.5 -right-0.5 bg-red-600 text-white text-[10px] font-semibold rounded-full min-w-[18px] text-center px-1 py-px">${S.alertCounts.total}</span></button>
         <div id="bellPop" class="hidden absolute right-0 top-full mt-2 w-[22rem] max-w-[92vw] bg-white border border-slate-200 rounded-lg z-50"></div>
       </div>
     </header>
-    <main id="view" class="flex-1 p-4 sm:p-6 w-full max-w-[1400px] mx-auto" tabindex="-1"></main>
-  </div>`;
+    <main id="view" class="flex-1 p-4 sm:p-6 pb-28 lg:pb-6 w-full max-w-[1400px] mx-auto" tabindex="-1"></main>
+  </div>
+  <nav class="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 grid grid-cols-5 pb-[env(safe-area-inset-bottom)]" aria-label="Quick navigation">
+    ${QUICK.filter(q => q.show()).map(q => `<a href="#${q.to}" data-nav="${q.to}" class="bn-link">${icon(q.ic, 'w-5 h-5')}${q.badge ? `<span data-alert-count class="${S.alertCounts.total ? '' : 'hidden'} absolute top-1 left-1/2 ml-1.5 bg-red-600 text-white text-[10px] font-semibold rounded-full min-w-[16px] text-center px-1 leading-4">${S.alertCounts.total}</span>` : ''}<span>${q.label}</span></a>`).join('')}
+    <button id="moreBtn" class="bn-link">${icon('menu', 'w-5 h-5')}<span>More</span></button>
+  </nav>
+  ${can('orders.write') ? `<a id="fab" href="#/orders/new" class="no-print lg:hidden fixed right-4 bottom-20 z-30 w-14 h-14 rounded-full bg-brand-700 text-white shadow-lg flex items-center justify-center active:bg-brand-800 mb-[env(safe-area-inset-bottom)]" aria-label="New order">${icon('plus', 'w-6 h-6')}</a>` : ''}`;
 
   const sb = $('#sidebar'), scrim = $('#scrim');
   const closeNav = () => { sb.classList.add('-translate-x-full'); scrim.classList.add('hidden'); };
-  $('#menuBtn').onclick = () => { sb.classList.remove('-translate-x-full'); scrim.classList.remove('hidden'); };
+  const openNav = () => { sb.classList.remove('-translate-x-full'); scrim.classList.remove('hidden'); };
+  $('#menuBtn').onclick = openNav; $('#moreBtn').onclick = openNav;
   scrim.onclick = closeNav; sb.addEventListener('click', e => { if (e.target.closest('a')) closeNav(); });
   $('#logoutBtn').onclick = async () => { try { await api.post('/auth/logout'); } catch (_) {} S.me = null; clearInterval(pollTimer); location.hash = ''; renderLogin(); };
   setupSearch(); setupBell();
@@ -176,6 +189,7 @@ async function route() {
   let hit = null;
   for (const [re, loader] of ROUTES) { const m = path.match(re); if (m) { hit = { loader, params: m.slice(1), path }; break; } }
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', path === a.dataset.nav || path.startsWith(a.dataset.nav + '/')));
+  const fab = $('#fab'); if (fab) fab.classList.toggle('hidden', /^\/orders\/(new|[^/]+\/edit)$/.test(path));
   if (!hit) { view.innerHTML = `<div class="card card-pad text-center py-16"><p class="font-medium">Page not found</p><a href="#/dashboard" class="btn-primary mt-4">Go to dashboard</a></div>`; return; }
   view.innerHTML = spinner();
   try {
